@@ -3,6 +3,8 @@ package codeberg.bmonty.scorecat.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,14 +22,14 @@ fun CompetitorListScreen(
                 title = { Text("Competitors") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(androidx.compose.material.icons.Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onNavigateToNewCompetitor) {
-                Icon(androidx.compose.material.icons.Icons.Default.Add, "New Competitor")
+                Icon(Icons.Default.Add, "New Competitor")
             }
         }
     ) { innerPadding ->

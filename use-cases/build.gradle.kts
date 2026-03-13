@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -10,5 +9,5 @@ kotlin {
 dependencies {
     implementation(project(":data:api"))
     implementation(libs.hilt.core)
-    ksp(libs.hilt.compiler)
+    implementation(libs.kotlinx.coroutines.core)
 }

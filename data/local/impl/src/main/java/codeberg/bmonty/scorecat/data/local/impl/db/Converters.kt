@@ -4,6 +4,7 @@ import androidx.room.TypeConverter
 import codeberg.bmonty.scorecat.data.api.Power
 import codeberg.bmonty.scorecat.data.api.StageType
 import codeberg.bmonty.scorecat.data.api.TargetType
+import codeberg.bmonty.scorecat.data.api.Penalty
 
 class Converters {
 
@@ -24,4 +25,10 @@ class Converters {
 
     @TypeConverter
     fun toPower(value: String): Power = Power.valueOf(value)
+
+    @TypeConverter
+    fun fromPenalty(value: Penalty): String = value.name
+
+    @TypeConverter
+    fun toPenalty(value: String): Penalty = Penalty.valueOf(value)
 }

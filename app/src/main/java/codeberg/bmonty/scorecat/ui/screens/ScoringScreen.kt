@@ -1,6 +1,7 @@
 package codeberg.bmonty.scorecat.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,7 +21,7 @@ fun ScoringScreen(
                 title = { Text("Scoring") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(androidx.compose.material.icons.Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 }
             )

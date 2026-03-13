@@ -1,17 +1,10 @@
 package codeberg.bmonty.scorecat.data.local.api.db
 
-import androidx.room.Embedded
-import androidx.room.Relation
-
 /**
- * Room DTO for fetching a Stage with its related Targets.
- * Used in StageDao.getAllStagesWithTargets().
+ * Represents a stage with related target entities.
+ * Used for Room queries that join stages with their targets.
  */
 data class StageWithTargets(
-    @Embedded val stage: StageEntity,
-    @Relation(
-        parentColumn = "id",
-        entityColumn = "stageId"
-    )
+    val stage: StageEntity,
     val targets: List<TargetEntity>
 )

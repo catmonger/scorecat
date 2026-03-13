@@ -1,11 +1,13 @@
 package codeberg.bmonty.scorecat.ui
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import codeberg.bmonty.scorecat.ui.navigation.Screen
 import codeberg.bmonty.scorecat.ui.screens.*
+import codeberg.bmonty.scorecat.ui.viewmodel.StageListViewModel
 
 @Composable
 fun ScoreCatApp() {
@@ -74,7 +76,7 @@ fun ScoreCatApp() {
         
         // Stage selection for scoring
         composable(Screen.StageSelection.route) { backStackEntry ->
-            val matchId = backStackEntry.arguments?.getString("matchId")
+            val matchId = backStackEntry.arguments?.getString("matchId").orEmpty()
             StageSelectionScreen(
                 matchId = matchId,
                 onNavigateBack = { navController.popBackStack() },
@@ -87,8 +89,8 @@ fun ScoreCatApp() {
         }
         
         composable(Screen.SquadSelection.route) { backStackEntry ->
-            val matchId = backStackEntry.arguments?.getString("matchId")
-            val stageId = backStackEntry.arguments?.getString("stageId")
+            val matchId = backStackEntry.arguments?.getString("matchId").orEmpty()
+            val stageId = backStackEntry.arguments?.getString("stageId").orEmpty()
             SquadSelectionScreen(
                 matchId = matchId,
                 stageId = stageId,
@@ -103,9 +105,9 @@ fun ScoreCatApp() {
         }
         
         composable(Screen.CompetitorSelection.route) { backStackEntry ->
-            val matchId = backStackEntry.arguments?.getString("matchId")
-            val stageId = backStackEntry.arguments?.getString("stageId")
-            val squadId = backStackEntry.arguments?.getString("squadId")
+            val matchId = backStackEntry.arguments?.getString("matchId").orEmpty()
+            val stageId = backStackEntry.arguments?.getString("stageId").orEmpty()
+            val squadId = backStackEntry.arguments?.getString("squadId").orEmpty()
             CompetitorSelectionScreen(
                 matchId = matchId,
                 stageId = stageId,
@@ -137,10 +139,12 @@ fun ScoreCatApp() {
         
         // Stage flows
         composable(Screen.StageList.route) {
+            val viewModel: StageListViewModel = hiltViewModel()
             StageListScreen(
+                viewModel = viewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToNewStage = { navController.navigate(Screen.StageEdit.route) },
-                onNavigateToEditStage = { stageId ->
+                onNavigateToEditStage = { stageId: String ->
                     navController.navigate(Screen.StageEdit.route.replace("{stageId}", stageId))
                 }
             )

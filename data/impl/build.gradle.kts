@@ -27,4 +27,7 @@ dependencies {
     implementation(project(":data:local:api"))
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
 }

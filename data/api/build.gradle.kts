@@ -5,3 +5,8 @@ plugins {
 kotlin {
     jvmToolchain(11)
 }
+
+dependencies {
+    implementation(libs.room.runtime)
+    implementation(libs.javax.inject)
+}
