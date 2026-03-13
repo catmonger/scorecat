@@ -1,33 +1,21 @@
 package codeberg.bmonty.scorecat.data.local.impl.db
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import codeberg.bmonty.scorecat.data.local.api.db.CompetitorDao
+import androidx.room.*
 import codeberg.bmonty.scorecat.data.local.api.db.CompetitorEntity
 
+/**
+ * Room DAO for CompetitorEntity.
+ * This interface uses Room annotations for code generation.
+ */
 @Dao
-interface CompetitorDaoImpl : CompetitorDao {
+interface CompetitorDaoImpl {
 
-    @Query("SELECT * FROM competitors")
-    override fun getAllCompetitors(): List<CompetitorEntity> {
-        return queryAllCompetitors()
-    }
-
-    abstract fun queryAllCompetitors(): List<CompetitorEntity>
+    @Query("SELECT * FROM competitor")
+    suspend fun getAllCompetitors(): List<CompetitorEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    override fun insertCompetitor(competitor: CompetitorEntity): Long {
-        return insertCompetitorInternal(competitor)
-    }
+    suspend fun insertCompetitor(competitor: CompetitorEntity): Long
 
-    abstract fun insertCompetitorInternal(competitor: CompetitorEntity): Long
-
-    @Query("DELETE FROM competitors WHERE id = :id")
-    override fun deleteCompetitor(id: String): Int {
-        return deleteCompetitorInternal(id)
-    }
-
-    abstract fun deleteCompetitorInternal(id: String): Int
+    @Query("DELETE FROM competitor WHERE id = :id")
+    suspend fun deleteCompetitor(id: String): Int
 }

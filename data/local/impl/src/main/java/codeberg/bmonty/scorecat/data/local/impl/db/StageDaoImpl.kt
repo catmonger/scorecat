@@ -1,60 +1,35 @@
 package codeberg.bmonty.scorecat.data.local.impl.db
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Transaction
+import androidx.room.*
 import codeberg.bmonty.scorecat.data.api.StageType
-import codeberg.bmonty.scorecat.data.local.api.db.StageDao
 import codeberg.bmonty.scorecat.data.local.api.db.StageEntity
+import codeberg.bmonty.scorecat.data.local.api.db.TargetEntity
 
+/**
+ * Room DAO for StageEntity.
+ * This interface uses Room annotations for code generation.
+ * Note: We don't use @Relation with StageWithTargets because KSP cannot process
+ * it properly. Instead, we fetch stages and targets separately and join in the
+ * LocalSourceImpl layer.
+ */
 @Dao
-interface StageDaoImpl : StageDao {
+interface StageDaoImpl {
 
-    @Transaction
     @Query("SELECT * FROM stages")
-    override fun getAllStagesWithTargets(): Any {
-        return getAllStagesWithTargetsInternal()
-    }
+    suspend fun getAllStages(): List<StageEntity>
 
-    private fun getAllStagesWithTargetsInternal(): List<StageWithTargets> {
-        return queryAllStagesWithTargets()
-    }
-
-    @Transaction
-    @Query("SELECT * FROM stages")
-    abstract fun queryAllStagesWithTargets(): List<StageWithTargets>
+    @Query("SELECT * FROM targets WHERE stageId = :stageId")
+    suspend fun getTargetsForStage(stageId: String): List<TargetEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    override fun insertStage(stage: StageEntity): Long {
-        return insertStageInternal(stage)
-    }
+    suspend fun insertStage(stage: StageEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract fun insertStageInternal(stage: StageEntity): Long
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    override fun insertTargets(targets: List<TargetEntity>): List<Long> {
-        return insertTargetsInternal(targets)
-    }
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract fun insertTargetsInternal(targets: List<TargetEntity>): List<Long>
+    suspend fun insertTargets(targets: List<TargetEntity>): List<Long>
 
     @Query("DELETE FROM stages WHERE id = :stageId")
-    override fun deleteStage(stageId: String): Int {
-        return deleteStageInternal(stageId)
-    }
-
-    @Query("DELETE FROM stages WHERE id = :stageId")
-    abstract fun deleteStageInternal(stageId: String): Int
+    suspend fun deleteStage(stageId: String): Int
 
     @Query("SELECT name FROM stages WHERE type = :stageType")
-    override fun getStageNamesByType(stageType: StageType): List<String> {
-        return queryStageNamesByType(stageType)
-    }
-
-    @Query("SELECT name FROM stages WHERE type = :stageType")
-    abstract fun queryStageNamesByType(stageType: StageType): List<String>
+    suspend fun getStageNamesByType(stageType: StageType): List<String>
 }

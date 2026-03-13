@@ -1,12 +1,12 @@
 package codeberg.bmonty.scorecat.data.local.api.db
 
 /**
- * Room DAO interface for StageEntity.
- * Note: This interface is designed to work with Room's KSP processor.
- * The actual implementation is in :data:local:impl.
+ * Interface defining the contract for Stage DAO operations.
+ * This interface is used as a type definition only - it is NOT a Room DAO.
+ * The actual Room DAO implementation with @Dao annotation is in :data:local:impl.
  */
-interface StageDao {
-    fun getAllStagesWithTargets(): Any // Returns StageWithTargets (Room DTO)
+interface StageDaoApi {
+    fun getAllStagesWithTargets(): StageWithTargets
     fun insertStage(stage: StageEntity): Long
     fun insertTargets(targets: List<TargetEntity>): List<Long>
     fun deleteStage(stageId: String): Int

@@ -10,17 +10,20 @@ import codeberg.bmonty.scorecat.data.api.TargetScore
 import codeberg.bmonty.scorecat.data.api.UspsaHitZone
 import codeberg.bmonty.scorecat.data.local.api.ScoreLocalSource
 import codeberg.bmonty.scorecat.data.local.api.db.CompetitorEntity
-import codeberg.bmonty.scorecat.data.local.api.db.ScoreDao
 import codeberg.bmonty.scorecat.data.local.api.db.ScoreEntity
-import codeberg.bmonty.scorecat.data.local.impl.db.ScoreWithDetails
-import codeberg.bmonty.scorecat.data.local.impl.db.StageWithTargets
-import codeberg.bmonty.scorecat.data.local.impl.db.TargetEntity
+import codeberg.bmonty.scorecat.data.local.api.db.StageEntity
+import codeberg.bmonty.scorecat.data.local.api.db.TargetEntity
+import codeberg.bmonty.scorecat.data.local.impl.db.CompetitorDaoImpl
+import codeberg.bmonty.scorecat.data.local.impl.db.ScoreDaoImpl
+import codeberg.bmonty.scorecat.data.local.impl.db.StageDaoImpl
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
 
 class ScoreLocalSourceImpl @Inject constructor(
-    private val scoreDao: ScoreDao
+    private val scoreDao: ScoreDaoImpl,
+    private val competitorDao: CompetitorDaoImpl,
+    private val stageDao: StageDaoImpl
 ) : ScoreLocalSource {
 
     override suspend fun getScores(): List<Score> =
@@ -46,13 +49,19 @@ class ScoreLocalSourceImpl @Inject constructor(
 
     // ── Domain mapping ────────────────────────────────────────────────────────
 
-    private fun ScoreWithDetails.toDomain(): Score = Score(
-        id = score.id,
-        competitor = competitor.toDomain(),
-        stage = stageWithTargets.toDomain(),
-        targetScores = parseTargetScores(score.targetScoresJson),
-        penalties = parsePenalties(score.penaltiesJson)
-    )
+    private suspend fun ScoreEntity.toDomain(): Score {
+        val competitor = competitorDao.getAllCompetitors().first { it.id == competitorId }
+        val stage = stageDao.getAllStages().first { it.id == stageId }
+        val targets = stageDao.getTargetsForStage(stageId)
+
+        return Score(
+            id = id,
+            competitor = competitor.toDomain(),
+            stage = stage.toDomain(targets),
+            targetScores = parseTargetScores(targetScoresJson),
+            penalties = parsePenalties(penaltiesJson)
+        )
+    }
 
     private fun CompetitorEntity.toDomain(): Competitor = Competitor(
         id = id,
@@ -61,11 +70,11 @@ class ScoreLocalSourceImpl @Inject constructor(
         competitorClass = competitorClass
     )
 
-    private fun StageWithTargets.toDomain(): Stage = Stage(
-        id = stage.id,
-        type = stage.type,
+    private fun StageEntity.toDomain(targets: List<TargetEntity>): Stage = Stage(
+        id = id,
+        type = type,
         targets = targets.map { it.toDomain() },
-        name = stage.name
+        name = name
     )
 
     private fun TargetEntity.toDomain(): Target = Target(
@@ -83,8 +92,6 @@ class ScoreLocalSourceImpl @Inject constructor(
     )
 
     // ── TargetScore serialization ─────────────────────────────────────────────
-    //
-    // Format: { "<targetId>": { "type": "USPSA"|"PCSL", "hits": { "<zone>": <count> } }, … }
 
     private fun serializeTargetScores(scores: Map<String, TargetScore>): String {
         val root = JSONObject()
@@ -193,9 +200,11 @@ class ScoreLocalSourceImpl @Inject constructor(
 
     private fun penaltyToKey(penalty: Penalty): String = when (penalty) {
         is Penalty.NoShoot -> "NoShoot"
+        else -> throw IllegalArgumentException("Unknown penalty: $penalty")
     }
 
-    private fun keyToPenalty(key: String): Penalty = when (key) {
+    private fun keyToPenalty
+(key: String): Penalty = when (key) {
         "NoShoot" -> Penalty.NoShoot
         else -> throw IllegalArgumentException("Unknown penalty key: $key")
     }

@@ -2,12 +2,12 @@ package codeberg.bmonty.scorecat.data.local.impl
 
 import codeberg.bmonty.scorecat.data.api.Competitor
 import codeberg.bmonty.scorecat.data.local.api.CompetitorLocalSource
-import codeberg.bmonty.scorecat.data.local.api.db.CompetitorDao
 import codeberg.bmonty.scorecat.data.local.api.db.CompetitorEntity
+import codeberg.bmonty.scorecat.data.local.impl.db.CompetitorDaoImpl
 import javax.inject.Inject
 
 class CompetitorLocalSourceImpl @Inject constructor(
-    private val competitorDao: CompetitorDao
+    private val competitorDao: CompetitorDaoImpl
 ) : CompetitorLocalSource {
 
     override suspend fun getCompetitors(): List<Competitor> {

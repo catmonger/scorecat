@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import codeberg.bmonty.scorecat.data.api.Power
 
-@Entity(tableName = "competitors")
+@Entity(tableName = "competitor")
 data class CompetitorEntity(
     @PrimaryKey val id: String,
     val name: String,
